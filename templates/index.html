@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigQuery Release Notes</title>
+  <meta name="description" content="Browse the latest BigQuery release notes and tweet about updates that matter to you." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Background canvas for animated particles -->
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="32" height="32" rx="8" fill="url(#bqGrad)"/>
+              <path d="M8 22L16 10L24 22H8Z" fill="white" opacity="0.9"/>
+              <circle cx="16" cy="20" r="3" fill="#4285F4"/>
+              <defs>
+                <linearGradient id="bqGrad" x1="0" y1="0" x2="32" y2="32">
+                  <stop offset="0%" stop-color="#1a73e8"/>
+                  <stop offset="100%" stop-color="#0d47a1"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-name">BigQuery</span>
+            <span class="brand-sub">Release Notes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-controls">
+        <button class="btn-refresh" id="refreshBtn" onclick="loadReleaseNotes()">
+          <span class="spinner" id="spinner"></span>
+          <svg class="refresh-icon" id="refreshIcon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.65 6.35A7.958 7.958 0 0012 4C7.58 4 4 7.58 4 12s3.58 8 8 8 8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6 2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L11 11h7V4l-2.35 2.35z" fill="currentColor"/>
+          </svg>
+          <span class="btn-label">Refresh Feed</span>
+        </button>
+
+        <div class="search-wrap">
+          <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search releases…" oninput="filterEntries()" />
+        </div>
+
+        <div class="filter-chips" id="filterChips">
+          <button class="chip active" data-filter="all" onclick="setFilter('all', this)">All</button>
+          <button class="chip" data-filter="Feature" onclick="setFilter('Feature', this)">Feature</button>
+          <button class="chip" data-filter="Announcement" onclick="setFilter('Announcement', this)">Announcement</button>
+          <button class="chip" data-filter="Issue" onclick="setFilter('Issue', this)">Issue</button>
+          <button class="chip" data-filter="Deprecation" onclick="setFilter('Deprecation', this)">Deprecation</button>
+          <button class="chip" data-filter="Changed" onclick="setFilter('Changed', this)">Changed</button>
+        </div>
+      </div>
+
+      <div class="entry-list" id="entryList">
+        <div class="list-placeholder">
+          <p>Press <strong>Refresh Feed</strong> to load BigQuery release notes.</p>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span id="fetchedAt" class="fetched-at"></span>
+      </div>
+    </aside>
+
+    <!-- Main content -->
+    <main class="main-panel" id="mainPanel">
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-inner">
+          <div class="welcome-icon">
+            <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="40" cy="40" r="40" fill="url(#wGrad)" opacity="0.15"/>
+              <path d="M25 55L40 27L55 55H25Z" fill="url(#wGrad2)" opacity="0.8"/>
+              <circle cx="40" cy="50" r="6" fill="#4285F4"/>
+              <defs>
+                <linearGradient id="wGrad" x1="0" y1="0" x2="80" y2="80">
+                  <stop offset="0%" stop-color="#1a73e8"/>
+                  <stop offset="100%" stop-color="#7c4dff"/>
+                </linearGradient>
+                <linearGradient id="wGrad2" x1="25" y1="27" x2="55" y2="55">
+                  <stop offset="0%" stop-color="#1a73e8"/>
+                  <stop offset="100%" stop-color="#4285F4"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+          <h1 class="welcome-title">BigQuery Release Notes</h1>
+          <p class="welcome-sub">Stay up to date with the latest BigQuery updates, features, announcements, and fixes. Select a release on the left or hit <strong>Refresh Feed</strong> to get started.</p>
+          <button class="btn-welcome-load" onclick="loadReleaseNotes()">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M17.65 6.35A7.958 7.958 0 0012 4C7.58 4 4 7.58 4 12s3.58 8 8 8 8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6 2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L11 11h7V4l-2.35 2.35z" fill="currentColor"/>
+            </svg>
+            Load Release Notes
+          </button>
+        </div>
+      </div>
+
+      <article class="entry-detail" id="entryDetail" style="display:none;">
+        <div class="entry-detail-header">
+          <div class="entry-meta-top">
+            <span class="entry-date-badge" id="detailDate"></span>
+            <a class="entry-doc-link" id="detailLink" href="#" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M14 3h7v7M10 14L21 3M5 5h5v2H7v10h10v-3h2v5H5V5z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              View on Google Cloud
+            </a>
+          </div>
+          <h2 class="entry-detail-title" id="detailTitle"></h2>
+        </div>
+
+        <div class="sections-container" id="sectionsContainer"></div>
+      </article>
+    </main>
+  </div>
+
+  <!-- Tweet Modal -->
+  <div class="modal-overlay" id="tweetModal" style="display:none;" onclick="closeModal(event)">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <svg class="x-logo" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.736l7.73-8.835L1.254 2.25H8.08l4.26 5.632 5.904-5.632zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          <h3 id="modalTitle">Compose Tweet</h3>
+        </div>
+        <button class="modal-close" id="modalCloseBtn" onclick="closeTweetModal()">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="tweet-compose">
+          <div class="tweet-avatar">BQ</div>
+          <div class="tweet-editor-wrap">
+            <textarea id="tweetText" class="tweet-textarea" maxlength="280" placeholder="What's happening?"></textarea>
+            <div class="tweet-char-row">
+              <div class="tweet-char-track">
+                <svg class="char-ring" viewBox="0 0 36 36">
+                  <circle class="ring-bg" cx="18" cy="18" r="15.9"/>
+                  <circle class="ring-fill" id="charRingFill" cx="18" cy="18" r="15.9"
+                    stroke-dasharray="100 100"
+                    stroke-dashoffset="0"/>
+                </svg>
+                <span id="charCount" class="char-count">280</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <span class="tweet-hint">Opens X / Twitter compose window</span>
+        <button class="btn-tweet" id="tweetSendBtn" onclick="openTweetURL()">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.736l7.73-8.835L1.254 2.25H8.08l4.26 5.632 5.904-5.632zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          Post
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
